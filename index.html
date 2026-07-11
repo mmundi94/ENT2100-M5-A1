@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Practice Activity: Legal Structure Simulator</title>
+<style>
+  :root{
+    --brand:#2563eb;
+    --brand-deep:#1e40af;
+    --brand-soft:#e8effe;
+    --ink:#1a2233;
+    --bg:#f4f7fd;
+    --paper:#ffffff;
+    --line:#dde5f1;
+    --grey:#556072;
+    --sole:#0d9488;   --solebg:#e5f6f3;
+    --part:#ea580c;   --partbg:#fdeee3;
+    --llc:#6d28d9;    --llcbg:#efe8fc;
+    --corp:#c026a3;   --corpbg:#fbe8f6;
+    --ok:#0f7a3d;     --okbg:#e7f6ec;
+    --no:#b4530a;     --nobg:#fdf1e3;
+    --focus:#ea580c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding:30px 16px 60px;}
+  .wrap{max-width:780px;margin:0 auto;}
+  a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px;}
+
+  header{margin-bottom:6px;}
+  .brandline{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--grey);margin-bottom:10px;}
+  .brandline b{color:var(--brand);font-weight:700;}
+  h1{font-size:27px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px;}
+  .sub{font-size:14.5px;color:var(--grey);max-width:620px;}
+
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 8px;}
+  .progress{display:flex;gap:6px;flex:1;min-width:180px;}
+  .pseg{flex:1;height:8px;border-radius:99px;background:#dbe4f1;}
+  .pseg.done{background:var(--brand-deep);}
+  .pseg.active{background:linear-gradient(90deg,var(--brand),var(--sole));}
+  .scorechip{background:var(--paper);border:1.5px solid var(--line);border-radius:99px;padding:7px 15px;font-size:13px;font-weight:800;white-space:nowrap;}
+  .scorechip b{color:var(--brand);}
+  .stepcount{font-size:12px;color:var(--grey);font-weight:700;margin-bottom:18px;}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px 26px 26px;box-shadow:0 6px 22px rgba(40,80,180,.06);}
+  .view{display:none;}
+  .view.show{display:block;}
+
+  .scen-emoji{font-size:30px;}
+  .scen-name{font-size:20px;font-weight:800;margin:6px 0 4px;}
+  .background{font-size:15px;color:#2c3547;background:var(--brand-soft);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+
+  .factors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+  @media(max-width:560px){.factors{grid-template-columns:1fr;}}
+  .factor{border:1px solid var(--line);border-radius:11px;padding:11px 13px;}
+  .factor .fl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--grey);font-weight:800;margin-bottom:3px;}
+  .factor .fl .fe{margin-right:5px;}
+  .factor .fv{font-size:13.5px;}
+
+  fieldset{border:none;padding:0;margin:0 0 6px;}
+  legend{font-size:14px;font-weight:800;margin-bottom:11px;padding:0;}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:560px){.opts{grid-template-columns:1fr;}}
+  .opt{position:relative;display:flex;align-items:center;gap:11px;border:2px solid var(--line);border-radius:13px;padding:13px 15px;cursor:pointer;transition:border-color .12s,background .12s;background:var(--paper);}
+  .opt:hover{border-color:var(--brand);}
+  .opt input{position:absolute;opacity:0;width:1px;height:1px;}
+  .opt .badge{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--brand-soft);}
+  .opt .otext{font-size:14px;font-weight:700;}
+  .opt.sel{border-color:var(--brand);background:var(--brand-soft);}
+  .opt.sel::after{content:"Selected";position:absolute;top:-9px;right:10px;font-size:10px;font-weight:800;background:var(--brand);color:#fff;padding:1px 8px;border-radius:99px;}
+  .opt.locked{cursor:default;}
+  .opt.best{border-color:var(--ok);background:var(--okbg);}
+  .opt.best::after{content:"✓ Best fit";position:absolute;top:-9px;right:10px;font-size:10px;font-weight:800;background:var(--ok);color:#fff;padding:1px 8px;border-radius:99px;}
+  .opt.chosenwrong{border-color:var(--no);background:var(--nobg);}
+  .opt.chosenwrong::after{content:"✗ Your choice";position:absolute;top:-9px;right:10px;font-size:10px;font-weight:800;background:var(--no);color:#fff;padding:1px 8px;border-radius:99px;}
+
+  .submitrow{margin-top:16px;}
+  .btn{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:none;background:var(--brand);color:#fff;padding:12px 26px;border-radius:99px;}
+  .btn:hover:not(:disabled){filter:brightness(1.08);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.ghost{background:transparent;color:var(--grey);border:1.5px solid var(--line);}
+  .btn.ghost:hover:not(:disabled){border-color:var(--brand);color:var(--brand);filter:none;}
+
+  .feedback{margin-top:16px;border-radius:13px;padding:15px 17px;font-size:13.8px;display:none;border:1px solid;}
+  .feedback.show{display:block;}
+  .feedback.ok{background:var(--okbg);border-color:#bfe4cc;}
+  .feedback.no{background:var(--nobg);border-color:#f0d6b6;}
+  .feedback .fh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:8px;}
+  .feedback .fh .ic{font-size:18px;}
+  .feedback.ok .fh{color:#0d6234;}
+  .feedback.no .fh{color:#8a4008;}
+  .feedback p{margin-bottom:8px;}
+  .feedback .others{font-size:13px;color:#3a4353;}
+  .feedback .others b{color:var(--ink);}
+  .disclaimer{font-size:12px;color:var(--grey);margin-top:10px;font-style:italic;}
+
+  .nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;}
+  .gatehint{font-size:12px;color:var(--no);margin-top:10px;font-weight:600;}
+  .gatehint.hidden{display:none;}
+
+  /* results */
+  .results{text-align:center;}
+  .scoreRing{width:130px;height:130px;margin:6px auto 16px;border-radius:50%;background:conic-gradient(var(--brand) var(--pct,0%), #e2e9f5 0);display:flex;align-items:center;justify-content:center;}
+  .scoreRing .inner{width:100px;height:100px;border-radius:50%;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);}
+  .scoreRing .num{font-size:32px;font-weight:800;color:var(--brand);}
+  .scoreRing .of{font-size:12px;color:var(--grey);font-weight:700;}
+  .results h2{font-size:22px;margin-bottom:8px;}
+  .results p{color:var(--grey);font-size:15px;max-width:480px;margin:0 auto 22px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brandline">Nexford University &nbsp;&middot;&nbsp; <b>ENT2100 &mdash; Module 5, Section 2</b></div>
+    <h1>Practice Activity: Legal Structure Simulator ⚖️</h1>
+    <p class="sub">Choose a suitable legal structure for each venture by weighing ownership, personal risk, financing, and long-term goals. There is no single structure that is best for every business.</p>
+  </header>
+
+  <div class="bar">
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="scorechip">Score: <b id="scoreNow">0</b> / 4</div>
+  </div>
+  <div class="stepcount" id="stepcount"></div>
+
+  <main class="card" id="main"></main>
+</div>
+
+<script>
+"use strict";
+var STRUCTURES=[
+  {key:"sole", name:"Sole Proprietorship", emoji:"👤", cls:"sole"},
+  {key:"part", name:"Partnership", emoji:"🤝", cls:"part"},
+  {key:"llc",  name:"Limited Liability Company (or local equivalent)", emoji:"🛡️", cls:"llc"},
+  {key:"corp", name:"Corporation", emoji:"🏢", cls:"corp"}
+];
+
+var SCENARIOS=[
+  {
+    emoji:"🎨", name:"Maya's Freelance Design Studio",
+    background:"Maya works alone as a freelance graphic designer. Her work is low-risk, she uses her own money to run it, and she wants to keep things simple and independent.",
+    factors:{
+      owner:"One owner — just Maya.",
+      risk:"She accepts personal liability for a small, low-risk service.",
+      finance:"Self-funded; she is not looking for investors.",
+      goals:"Stay a small, independent freelance business."
+    },
+    answer:"sole",
+    correct:"A sole proprietorship fits a single owner running a simple, self-funded, low-risk service who is comfortable with personal liability and wants to stay small and independent — exactly Maya's situation.",
+    others:{
+      part:"Partnership needs two or more owners, but Maya works alone.",
+      llc:"An LLC also suits one owner and adds limited liability, but Maya accepts personal risk and isn't seeking asset protection or outside funding, so it's more structure than she needs.",
+      corp:"A corporation suits shareholders, external investment, and major growth — none of which match a solo freelancer."
+    }
+  },
+  {
+    emoji:"🍽️", name:"Sam & Alex Catering",
+    background:"Two friends, Sam and Alex, are starting a catering business together. They will share the work, the profits, and the responsibility, and they are funding it themselves.",
+    factors:{
+      owner:"Two owners who share responsibilities and profits.",
+      risk:"Both are comfortable sharing personal liability.",
+      finance:"Funded by the two partners; no outside investors.",
+      goals:"Run the business together and share profits."
+    },
+    answer:"part",
+    correct:"A partnership fits two owners who share responsibilities, profits, and liability, and who fund the venture themselves — a direct match for Sam and Alex.",
+    others:{
+      sole:"A sole proprietorship allows only one owner, but this business has two.",
+      llc:"An LLC could add limited liability, but the partners are comfortable with shared personal liability and aren't seeking asset protection or outside funding, so a partnership matches their described setup.",
+      corp:"A corporation suits shareholders and external investment or expansion, not a simple two-person profit-sharing venture."
+    }
+  },
+  {
+    emoji:"🕯️", name:"Priya's Home Goods Company",
+    background:"Priya runs a small but growing home-goods company. She wants to protect her personal assets as the business grows, keep some flexibility, and fund growth herself or with a small group — not by selling shares to investors.",
+    factors:{
+      owner:"One or a few owners.",
+      risk:"She wants limited liability to protect personal assets.",
+      finance:"Funded by the owners or a small group; not issuing shares.",
+      goals:"Grow steadily with flexibility and personal asset protection."
+    },
+    answer:"llc",
+    correct:"An LLC fits owners who want limited liability and flexibility for a small-to-medium growing business that isn't issuing shares to outside investors — matching Priya's goals of steady growth with personal asset protection.",
+    others:{
+      sole:"A sole proprietorship has unlimited personal liability, so it would not protect Priya's personal assets.",
+      part:"A partnership involves shared personal liability, which also would not protect personal assets.",
+      corp:"A corporation suits issuing shares and attracting major external investment or public ownership, which goes beyond Priya's steady-growth, self-funded plan."
+    }
+  },
+  {
+    emoji:"🚀", name:"NovaTech Startup",
+    background:"NovaTech is a technology startup planning to attract external investors, issue shares, and expand internationally. The founders want limited liability as the company scales.",
+    factors:{
+      owner:"Owned by shareholders as it grows.",
+      risk:"The founders want limited liability.",
+      finance:"Seeking external investors and planning to issue shares.",
+      goals:"Significant growth and international expansion."
+    },
+    answer:"corp",
+    correct:"A corporation fits a business owned by shareholders with limited liability that plans to attract external investment, issue shares, and expand significantly — exactly NovaTech's plan.",
+    others:{
+      sole:"A sole proprietorship has one owner with unlimited liability and cannot issue shares to investors.",
+      part:"A partnership carries shared personal liability and is not built for issuing shares to outside investors.",
+      llc:"An LLC offers limited liability and flexibility but is commonly used for small-to-medium businesses; a plan to attract investors, issue shares, and expand internationally points to a corporation."
+    }
+  }
+];
+
+/* state */
+var state=SCENARIOS.map(function(){return {selected:null, submitted:false, correct:false};});
+var view=0; // 0..3 scenarios, 4 = results
+var TOTAL=SCENARIOS.length;
+
+var main=document.getElementById('main');
+var progress=document.getElementById('progress');
+for(var i=0;i<TOTAL;i++){var seg=document.createElement('div');seg.className='pseg';progress.appendChild(seg);}
+var segs=progress.querySelectorAll('.pseg');
+
+function scoreCount(){ return state.filter(function(s){return s.submitted&&s.correct;}).length; }
+function updateChrome(){
+  document.getElementById('scoreNow').textContent=scoreCount();
+  segs.forEach(function(sg,i){ sg.className='pseg'+(state[i].submitted?' done':'')+(i===view?' active':''); });
+  if(view<TOTAL) document.getElementById('stepcount').textContent='Scenario '+(view+1)+' of '+TOTAL;
+  else document.getElementById('stepcount').textContent='Results';
+}
+
+function structName(key){ return STRUCTURES.filter(function(s){return s.key===key;})[0].name; }
+
+function render(){
+  updateChrome();
+  if(view===TOTAL){ renderResults(); return; }
+  var sc=SCENARIOS[view]; var st=state[view];
+  var factorHtml=
+    '<div class="factor"><div class="fl"><span class="fe">👥</span>Ownership</div><div class="fv">'+sc.factors.owner+'</div></div>'+
+    '<div class="factor"><div class="fl"><span class="fe">🛡️</span>Acceptable personal risk</div><div class="fv">'+sc.factors.risk+'</div></div>'+
+    '<div class="factor"><div class="fl"><span class="fe">💵</span>Financing plan</div><div class="fv">'+sc.factors.finance+'</div></div>'+
+    '<div class="factor"><div class="fl"><span class="fe">🎯</span>Long-term goals</div><div class="fv">'+sc.factors.goals+'</div></div>';
+
+  var optsHtml=STRUCTURES.map(function(s){
+    return '<label class="opt" data-key="'+s.key+'">'+
+      '<input type="radio" name="scen'+view+'" value="'+s.key+'" '+(st.selected===s.key?'checked':'')+' '+(st.submitted?'disabled':'')+' />'+
+      '<span class="badge" style="background:var(--'+s.cls+'bg)">'+s.emoji+'</span>'+
+      '<span class="otext">'+s.name+'</span></label>';
+  }).join('');
+
+  main.innerHTML=
+    '<section class="view show" aria-labelledby="scTitle">'+
+      '<div class="scen-emoji" aria-hidden="true">'+sc.emoji+'</div>'+
+      '<h2 class="scen-name" id="scTitle">'+sc.name+'</h2>'+
+      '<p class="background">'+sc.background+'</p>'+
+      '<div class="factors">'+factorHtml+'</div>'+
+      '<fieldset><legend>Choose one legal structure for this venture:</legend><div class="opts">'+optsHtml+'</div></fieldset>'+
+      '<div class="submitrow"><button class="btn" id="submitBtn" type="button" '+(st.submitted?'disabled':'disabled')+'>Submit decision</button></div>'+
+      '<div class="gatehint hidden" id="gateHint">Select a structure, then submit.</div>'+
+      '<div class="feedback" id="feedback" role="status" aria-live="polite"></div>'+
+      '<div class="nav">'+
+        '<button class="btn ghost" id="prevBtn" type="button">Previous</button>'+
+        '<button class="btn" id="nextBtn" type="button">'+(view===TOTAL-1?'See results':'Next')+'</button>'+
+      '</div>'+
+    '</section>';
+
+  var labels=main.querySelectorAll('.opt');
+  var submitBtn=document.getElementById('submitBtn');
+  labels.forEach(function(l){
+    var radio=l.querySelector('input');
+    radio.addEventListener('change',function(){
+      if(st.submitted) return;
+      st.selected=radio.value;
+      labels.forEach(function(x){x.classList.toggle('sel', x.dataset.key===st.selected);});
+      submitBtn.disabled=false;
+    });
+  });
+  // restore visual selection / locked feedback
+  if(st.selected){ labels.forEach(function(x){x.classList.toggle('sel', x.dataset.key===st.selected);}); }
+  if(st.submitted){ lockScenario(); } else if(st.selected){ submitBtn.disabled=false; }
+
+  submitBtn.addEventListener('click',function(){
+    if(!st.selected){ document.getElementById('gateHint').classList.remove('hidden'); return; }
+    st.submitted=true; st.correct=(st.selected===sc.answer);
+    lockScenario();
+    updateChrome();
+  });
+  document.getElementById('prevBtn').addEventListener('click',function(){ if(view>0){view--;render();} });
+  document.getElementById('prevBtn').disabled=(view===0);
+  document.getElementById('nextBtn').addEventListener('click',function(){ view++; render(); });
+}
+
+function lockScenario(){
+  var sc=SCENARIOS[view]; var st=state[view];
+  var labels=main.querySelectorAll('.opt');
+  labels.forEach(function(l){
+    var key=l.dataset.key;
+    l.classList.add('locked');
+    l.querySelector('input').disabled=true;
+    l.classList.remove('sel');
+    if(key===sc.answer) l.classList.add('best');
+    if(key===st.selected && !st.correct) l.classList.add('chosenwrong');
+  });
+  var sb=document.getElementById('submitBtn'); if(sb) sb.disabled=true;
+  var gh=document.getElementById('gateHint'); if(gh) gh.classList.add('hidden');
+  var fb=document.getElementById('feedback');
+  var othersHtml=STRUCTURES.filter(function(s){return s.key!==sc.answer;}).map(function(s){
+    return '<div style="margin-top:5px;"><b>'+s.name.replace(' (or local equivalent)','')+':</b> '+sc.others[s.key]+'</div>';
+  }).join('');
+  fb.className='feedback show '+(st.correct?'ok':'no');
+  fb.innerHTML=
+    '<div class="fh"><span class="ic" aria-hidden="true">'+(st.correct?'✅':'⚠️')+'</span>'+
+      (st.correct?'Most appropriate choice':'Not the most appropriate choice')+'</div>'+
+    (st.correct?'':'<p>You chose <b>'+structName(st.selected).replace(' (or local equivalent)','')+'</b>. The most appropriate choice here is <b>'+structName(sc.answer).replace(' (or local equivalent)','')+'</b>.</p>')+
+    '<p>'+sc.correct+'</p>'+
+    '<div class="others"><b>Why the others fit less well:</b>'+othersHtml+'</div>'+
+    '<div class="disclaimer">This is a practice exercise for learning, not formal legal advice.</div>';
+}
+
+function renderResults(){
+  var score=scoreCount();
+  var pct=Math.round(score/TOTAL*100);
+  var msg;
+  if(score===4) msg="Excellent — you matched every venture to a suitable structure! 🎉";
+  else if(score===3) msg="Nice work — you chose well for most ventures. 👍";
+  else if(score===2) msg="Good start. Review how ownership, liability, financing, and goals guide the choice.";
+  else msg="Keep practicing — revisit the four decision factors and try each scenario again.";
+  main.innerHTML=
+    '<section class="view show results" aria-labelledby="resTitle">'+
+      '<div class="scoreRing" style="--pct:'+pct+'%"><div class="inner"><span class="num">'+score+'</span><span class="of">of 4</span></div></div>'+
+      '<h2 id="resTitle">You completed the simulator</h2>'+
+      '<p>'+msg+'</p>'+
+      '<p style="font-size:13.5px;">Remember: no single legal structure is best for every business. The right choice depends on ownership, liability, financing, and long-term goals.</p>'+
+      '<div class="nav" style="justify-content:center;gap:12px;">'+
+        '<button class="btn ghost" id="backRes" type="button">Back to scenarios</button>'+
+        '<button class="btn" id="tryAgain" type="button">Try again</button>'+
+      '</div>'+
+    '</section>';
+  document.getElementById('backRes').addEventListener('click',function(){ view=TOTAL-1; render(); });
+  document.getElementById('tryAgain').addEventListener('click',function(){
+    state=SCENARIOS.map(function(){return {selected:null,submitted:false,correct:false};});
+    view=0; render();
+  });
+}
+
+render();
+</script>
+</body>
+</html>
